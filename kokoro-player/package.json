@@ -1,7 +1,7 @@
 {
   "name": "kokoro-player",
-  "displayName": "Kokoro Player",
-  "description": "右键把选中文本或文件交给本地 play_tts.sh 朗读，可随时停止。",
+  "displayName": "txt2voice",
+  "description": "右键把选中文本或文件交给 txt2voice 朗读（默认 edge，可切换 kokoro），可随时停止。",
   "version": "0.0.1",
   "publisher": "xieyan",
   "private": true,
@@ -19,18 +19,15 @@
     "commands": [
       {
         "command": "kokoroPlayer.play",
-        "title": "播放",
-        "category": "Kokoro"
+        "title": "txt2voice: 播放"
       },
       {
         "command": "kokoroPlayer.playFile",
-        "title": "播放此文件",
-        "category": "Kokoro"
+        "title": "txt2voice: 播放"
       },
       {
         "command": "kokoroPlayer.stop",
-        "title": "停止",
-        "category": "Kokoro"
+        "title": "txt2voice: 停止"
       }
     ],
     "menus": {
@@ -65,8 +62,25 @@
       ]
     },
     "configuration": {
-      "title": "Kokoro Player",
+      "title": "txt2voice",
       "properties": {
+        "kokoroPlayer.engine": {
+          "type": "string",
+          "enum": ["edge", "kokoro"],
+          "enumDescriptions": ["edge-tts 在线语音（需要网络和 ffmpeg）", "Kokoro 本地模型（需要下面的模型路径）"],
+          "default": "edge",
+          "description": "朗读使用的语音引擎。"
+        },
+        "kokoroPlayer.kokoroModelPath": {
+          "type": "string",
+          "default": "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx",
+          "description": "Kokoro 模型文件（.onnx）的绝对路径，仅 kokoro 引擎使用。"
+        },
+        "kokoroPlayer.kokoroVoicesPath": {
+          "type": "string",
+          "default": "/exports/download/onnx/voices-v1.1-zh.bin",
+          "description": "Kokoro 音色文件（.bin）的绝对路径，仅 kokoro 引擎使用。"
+        },
         "kokoroPlayer.scriptPath": {
           "type": "string",
           "default": "/exports/mine/txt2voice/play_tts.sh",

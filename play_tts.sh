@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # 用法：./play_tts.sh <txt文件> [--engine kokoro|edge] [--no-play]
-# 默认引擎为 kokoro，也可以用环境变量 TTS_ENGINE 修改默认值。
+# 默认引擎为 edge，也可以用环境变量 TTS_ENGINE 修改默认值。
 # 其余参数（如 --no-play）原样传给对应的 Python 脚本。
 # 文件会复制到 /tmp 后再合成，使生成的 wav 位于 /tmp 下。
 
 set -euo pipefail
 
-TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON="/home/xieyan/.venvs/mypythonenv/bin/python"
+# 解析软链接，保证从 ~/.local/bin 等位置调用时也能找到项目目录。
+TOOLS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+PYTHON="${TXT2VOICE_PYTHON:-/home/xieyan/.venvs/mypythonenv/bin/python}"
 
 usage() {
     echo "用法：$0 <txt文件> [--engine kokoro|edge] [--no-play]" >&2
@@ -18,7 +19,7 @@ if [[ $# -lt 1 ]]; then
     usage
 fi
 
-ENGINE="${TTS_ENGINE:-kokoro}"
+ENGINE="${TTS_ENGINE:-edge}"
 SRC=""
 EXTRA_ARGS=()
 

@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import os
 import re
 import shutil
 import subprocess
@@ -13,8 +14,9 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from misaki import zh
 
-MODEL_PATH = "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx"
-VOICES_PATH = "/exports/download/onnx/voices-v1.1-zh.bin"
+# 模型路径优先读取环境变量（VS Code 扩展会通过它传入设置中的路径）。
+MODEL_PATH = os.environ.get("TXT2VOICE_KOKORO_MODEL", "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx")
+VOICES_PATH = os.environ.get("TXT2VOICE_KOKORO_VOICES", "/exports/download/onnx/voices-v1.1-zh.bin")
 VOICE = "zf_001"
 SPEED = 1.0
 UNKNOWN_PHONEME = "❓"  # misaki 遇到无法识别的字符时输出的占位符
@@ -138,6 +140,11 @@ def main():
 
     if not args.txt.is_file():
         sys.exit(f"文件不存在：{args.txt}")
+
+    if not Path(MODEL_PATH).is_file():
+        sys.exit(f"找不到 Kokoro 模型文件：{MODEL_PATH}（可设置环境变量 TXT2VOICE_KOKORO_MODEL）")
+    if not Path(VOICES_PATH).is_file():
+        sys.exit(f"找不到 Kokoro 音色文件：{VOICES_PATH}（可设置环境变量 TXT2VOICE_KOKORO_VOICES）")
 
     kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
     g2p = zh.ZHG2P(version="1.1", en_callable=english_g2p)

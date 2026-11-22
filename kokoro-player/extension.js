@@ -9,11 +9,11 @@ let statusItem = null;  // 播放中显示在状态栏的“停止”按钮
 let output = null;      // 输出面板，用于查看脚本日志
 
 function activate(context) {
-  output = vscode.window.createOutputChannel('Kokoro Player');
+  output = vscode.window.createOutputChannel('txt2voice');
 
   statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  statusItem.text = '$(debug-stop) 停止朗读';
-  statusItem.tooltip = '点击停止 Kokoro 朗读';
+  statusItem.text = '$(debug-stop) txt2voice: 停止';
+  statusItem.tooltip = '点击停止 txt2voice 朗读';
   statusItem.command = 'kokoroPlayer.stop';
 
   context.subscriptions.push(
@@ -38,8 +38,31 @@ function setPlaying(playing) {
   }
 }
 
-function getScriptPath() {
-  return vscode.workspace.getConfiguration('kokoroPlayer').get('scriptPath', '');
+/**
+ * 读取设置：脚本路径、引擎、Kokoro 模型与音色文件路径。
+ */
+function getConfig() {
+  const cfg = vscode.workspace.getConfiguration('kokoroPlayer');
+  return {
+    script: cfg.get('scriptPath', ''),
+    engine: cfg.get('engine', 'edge'),
+    kokoroModel: cfg.get('kokoroModelPath', ''),
+    kokoroVoices: cfg.get('kokoroVoicesPath', ''),
+  };
+}
+
+/**
+ * 把 Kokoro 路径通过环境变量传给脚本；设置为空时脚本使用自身的默认路径。
+ */
+function buildEnv(cfg) {
+  const env = { ...process.env };
+  if (cfg.kokoroModel) {
+    env.TXT2VOICE_KOKORO_MODEL = cfg.kokoroModel;
+  }
+  if (cfg.kokoroVoices) {
+    env.TXT2VOICE_KOKORO_VOICES = cfg.kokoroVoices;
+  }
+  return env;
 }
 
 function removeQuietly(file) {
@@ -52,9 +75,15 @@ function removeQuietly(file) {
  * 启动朗读脚本。filePath 是要读的文本文件；tempFile 若存在，播放结束后删除。
  */
 function startPlayback(filePath, tempFile) {
-  const script = getScriptPath();
+  const cfg = getConfig();
+  const script = cfg.script;
   if (!script || !fs.existsSync(script)) {
     vscode.window.showErrorMessage(`找不到朗读脚本：${script}（可在设置 kokoroPlayer.scriptPath 中修改）`);
+    removeQuietly(tempFile);
+    return;
+  }
+  if (cfg.engine === 'kokoro' && cfg.kokoroModel && !fs.existsSync(cfg.kokoroModel)) {
+    vscode.window.showErrorMessage(`找不到 Kokoro 模型：${cfg.kokoroModel}（可在设置 kokoroPlayer.kokoroModelPath 中修改）`);
     removeQuietly(tempFile);
     return;
   }
@@ -62,12 +91,14 @@ function startPlayback(filePath, tempFile) {
   // 已有播放时先停掉，避免同时出声
   stop(true);
 
-  output.appendLine(`> bash ${script} ${filePath}`);
+  const args = [script, filePath, '--engine', cfg.engine];
+  output.appendLine(`> bash ${args.join(' ')}`);
 
   // detached: 脚本及其下级进程（python、音频播放器）处于独立进程组，停止时整组结束
-  const proc = spawn('bash', [script, filePath], {
+  const proc = spawn('bash', args, {
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: buildEnv(cfg),
   });
   child = proc;
   setPlaying(true);
@@ -153,7 +184,7 @@ function playEditorContent() {
     return;
   }
 
-  const tmpFile = path.join(os.tmpdir(), `kokoro-${Date.now()}.txt`);
+  const tmpFile = path.join(os.tmpdir(), `txt2voice-${Date.now()}.txt`);
   fs.writeFileSync(tmpFile, text, 'utf8');
   startPlayback(tmpFile, tmpFile);
 }
