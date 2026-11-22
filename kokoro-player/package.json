@@ -1,0 +1,78 @@
+{
+  "name": "kokoro-player",
+  "displayName": "Kokoro Player",
+  "description": "右键把选中文本或文件交给本地 play_tts.sh 朗读，可随时停止。",
+  "version": "0.0.1",
+  "publisher": "xieyan",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:kokoroPlayer.play",
+    "onCommand:kokoroPlayer.playFile",
+    "onCommand:kokoroPlayer.stop"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kokoroPlayer.play",
+        "title": "播放",
+        "category": "Kokoro"
+      },
+      {
+        "command": "kokoroPlayer.playFile",
+        "title": "播放此文件",
+        "category": "Kokoro"
+      },
+      {
+        "command": "kokoroPlayer.stop",
+        "title": "停止",
+        "category": "Kokoro"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "kokoroPlayer.play",
+          "group": "navigation@1"
+        },
+        {
+          "command": "kokoroPlayer.stop",
+          "group": "navigation@2",
+          "when": "kokoroPlayer.isPlaying"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "kokoroPlayer.playFile",
+          "group": "navigation@1",
+          "when": "!explorerResourceIsFolder"
+        },
+        {
+          "command": "kokoroPlayer.stop",
+          "group": "navigation@2",
+          "when": "kokoroPlayer.isPlaying"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "kokoroPlayer.playFile",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Kokoro Player",
+      "properties": {
+        "kokoroPlayer.scriptPath": {
+          "type": "string",
+          "default": "/exports/mine/txt2voice/play_tts.sh",
+          "description": "朗读脚本的绝对路径（会以 bash 方式调用，参数为待读文本文件路径）。"
+        }
+      }
+    }
+  }
+}
