@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 把 txt2voice 安装为命令行工具（软链接到 play_tts.sh）。
+# 把 exmemo-voice 安装为命令行工具（软链接到 play_tts.sh）。
 # 用法：
-#   ./install.sh                 安装到 ~/.local/bin/txt2voice
+#   ./install.sh                 安装到 ~/.local/bin/exmemo-voice
 #   ./install.sh <目录>           安装到指定目录
 #   ./install.sh --uninstall     卸载（只删除指向本项目的链接）
 
@@ -9,10 +9,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 TARGET="$SCRIPT_DIR/play_tts.sh"
-CMD_NAME="txt2voice"
+CMD_NAME="exmemo-voice"
 
 ACTION="install"
-BIN_DIR="${TXT2VOICE_BIN_DIR:-$HOME/.local/bin}"
+BIN_DIR="${EXMEMO_VOICE_BIN_DIR:-$HOME/.local/bin}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

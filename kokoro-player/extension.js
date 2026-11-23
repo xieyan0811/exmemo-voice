@@ -9,11 +9,11 @@ let statusItem = null;  // 播放中显示在状态栏的“停止”按钮
 let output = null;      // 输出面板，用于查看脚本日志
 
 function activate(context) {
-  output = vscode.window.createOutputChannel('txt2voice');
+  output = vscode.window.createOutputChannel('exmemo-voice');
 
   statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  statusItem.text = '$(debug-stop) txt2voice: 停止';
-  statusItem.tooltip = '点击停止 txt2voice 朗读';
+  statusItem.text = '$(debug-stop) exmemo-voice: 停止';
+  statusItem.tooltip = '点击停止 exmemo-voice 朗读';
   statusItem.command = 'kokoroPlayer.stop';
 
   context.subscriptions.push(
@@ -57,10 +57,10 @@ function getConfig() {
 function buildEnv(cfg) {
   const env = { ...process.env };
   if (cfg.kokoroModel) {
-    env.TXT2VOICE_KOKORO_MODEL = cfg.kokoroModel;
+    env.EXMEMO_VOICE_KOKORO_MODEL = cfg.kokoroModel;
   }
   if (cfg.kokoroVoices) {
-    env.TXT2VOICE_KOKORO_VOICES = cfg.kokoroVoices;
+    env.EXMEMO_VOICE_KOKORO_VOICES = cfg.kokoroVoices;
   }
   return env;
 }
@@ -184,7 +184,7 @@ function playEditorContent() {
     return;
   }
 
-  const tmpFile = path.join(os.tmpdir(), `txt2voice-${Date.now()}.txt`);
+  const tmpFile = path.join(os.tmpdir(), `exmemo-voice-${Date.now()}.txt`);
   fs.writeFileSync(tmpFile, text, 'utf8');
   startPlayback(tmpFile, tmpFile);
 }

@@ -1,4 +1,4 @@
-# txt2voice
+# exmemo-voice
 
 把文本朗读出来的本地小工具，支持两个语音引擎：
 
@@ -10,7 +10,7 @@
 ## 目录结构
 
 ```text
-txt2voice/
+exmemo-voice/
 ├── play_tts.sh        统一入口，通过 --engine 选择引擎
 ├── kokoro.py          Kokoro 合成脚本
 ├── edge.py            edge-tts 合成脚本，参数与 kokoro.py 一致
@@ -33,7 +33,7 @@ Python 依赖（在一个虚拟环境中安装）：
 
 ## 配置
 
-Kokoro 模型文件需要自行下载。路径可以用环境变量 `TXT2VOICE_KOKORO_MODEL`、`TXT2VOICE_KOKORO_VOICES` 指定，也可以在 VS Code 设置中修改（设置优先）。未指定时使用 [kokoro.py](kokoro.py) 中的默认值：
+Kokoro 模型文件需要自行下载。路径可以用环境变量 `EXMEMO_VOICE_KOKORO_MODEL`、`EXMEMO_VOICE_KOKORO_VOICES` 指定，也可以在 VS Code 设置中修改（设置优先）。未指定时使用 [kokoro.py](kokoro.py) 中的默认值：
 
 ```python
 MODEL_PATH = "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx"
@@ -52,7 +52,7 @@ RATE = "+0%"                     # 例如 "+20%" 或 "-10%"
 Python 解释器默认是 `/home/xieyan/.venvs/mypythonenv/bin/python`，可以用环境变量覆盖：
 
 ```bash
-export TXT2VOICE_PYTHON=/path/to/your/python
+export EXMEMO_VOICE_PYTHON=/path/to/your/python
 ```
 
 ## 命令行用法
@@ -73,10 +73,10 @@ export TTS_ENGINE=edge
 
 输入文件会复制到 `/tmp` 后再合成，生成的 wav 也在 `/tmp` 下，文件名形如 `文章.edge.wav`。
 
-## 安装为命令 `txt2voice`
+## 安装为命令 `exmemo-voice`
 
 ```bash
-./install.sh                    # 安装到 ~/.local/bin/txt2voice
+./install.sh                    # 安装到 ~/.local/bin/exmemo-voice
 ./install.sh /some/bin/dir      # 安装到指定目录
 ./install.sh --uninstall        # 卸载
 ```
@@ -86,20 +86,20 @@ export TTS_ENGINE=edge
 安装后：
 
 ```bash
-txt2voice 文章.txt --engine edge
+exmemo-voice 文章.txt --engine edge
 ```
 
 ## VS Code 扩展
 
 扩展位于 [kokoro-player](kokoro-player/)，功能：
 
-- 编辑器右键：`txt2voice: 播放`（有选区读选区，否则读全文）、`txt2voice: 停止`。
-- 资源管理器右键文件：`txt2voice: 播放`。
+- 编辑器右键：`exmemo-voice: 播放`（有选区读选区，否则读全文）、`exmemo-voice: 停止`。
+- 资源管理器右键文件：`exmemo-voice: 播放`。
 
 安装方法是把扩展目录链接到 VS Code 扩展目录，然后重新加载窗口：
 
 ```bash
-ln -sfn /exports/mine/txt2voice/kokoro-player ~/.vscode/extensions/xieyan.kokoro-player-0.0.1
+ln -sfn /exports/mine/exmemo-voice/kokoro-player ~/.vscode/extensions/xieyan.kokoro-player-0.0.1
 ```
 
 在 VS Code 设置中搜索 `kokoroPlayer` 可以修改：
@@ -118,4 +118,4 @@ ln -sfn /exports/mine/txt2voice/kokoro-player ~/.vscode/extensions/xieyan.kokoro
 
 - 把 `clean_line` 等重复代码抽成公共模块。
 - 把模型路径、音色等配置集中到一个配置文件。
-- 扩展名 `kokoro-player` 可以改为 `txt2voice`。
+- 扩展名 `kokoro-player` 可以改为 `exmemo-voice`。

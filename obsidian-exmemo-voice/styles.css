@@ -1,0 +1,25 @@
+.exmemo-voice-status-button {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.exmemo-voice-status-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.exmemo-voice-status-button:hover,
+.exmemo-voice-status-button.is-active {
+  color: var(--text-accent);
+}
+
+.exmemo-voice-status-button.is-loading svg {
+  animation: exmemo-voice-spin 1s linear infinite;
+}
+
+@keyframes exmemo-voice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

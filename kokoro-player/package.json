@@ -1,7 +1,7 @@
 {
   "name": "kokoro-player",
-  "displayName": "txt2voice",
-  "description": "右键把选中文本或文件交给 txt2voice 朗读（默认 edge，可切换 kokoro），可随时停止。",
+  "displayName": "exmemo-voice",
+  "description": "右键把选中文本或文件交给 exmemo-voice 朗读（默认 edge，可切换 kokoro），可随时停止。",
   "version": "0.0.1",
   "publisher": "xieyan",
   "private": true,
@@ -19,15 +19,15 @@
     "commands": [
       {
         "command": "kokoroPlayer.play",
-        "title": "txt2voice: 播放"
+        "title": "exmemo-voice: 播放"
       },
       {
         "command": "kokoroPlayer.playFile",
-        "title": "txt2voice: 播放"
+        "title": "exmemo-voice: 播放"
       },
       {
         "command": "kokoroPlayer.stop",
-        "title": "txt2voice: 停止"
+        "title": "exmemo-voice: 停止"
       }
     ],
     "menus": {
@@ -62,7 +62,7 @@
       ]
     },
     "configuration": {
-      "title": "txt2voice",
+      "title": "exmemo-voice",
       "properties": {
         "kokoroPlayer.engine": {
           "type": "string",
@@ -83,7 +83,7 @@
         },
         "kokoroPlayer.scriptPath": {
           "type": "string",
-          "default": "/exports/mine/txt2voice/play_tts.sh",
+          "default": "/exports/mine/exmemo-voice/play_tts.sh",
           "description": "朗读脚本的绝对路径（会以 bash 方式调用，参数为待读文本文件路径）。"
         }
       }

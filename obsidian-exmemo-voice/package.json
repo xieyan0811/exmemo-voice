@@ -1,0 +1,19 @@
+{
+  "name": "obsidian-exmemo-voice",
+  "version": "0.1.0",
+  "description": "在 Obsidian 中调用 exmemo-voice 朗读，并用本地 ASR 语音输入。",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "build:install": "pnpm run build && node scripts/install-to-vault.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.8.7",
+    "typescript": "^5.7.2"
+  }
+}

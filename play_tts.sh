@@ -8,7 +8,7 @@ set -euo pipefail
 
 # 解析软链接，保证从 ~/.local/bin 等位置调用时也能找到项目目录。
 TOOLS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-PYTHON="${TXT2VOICE_PYTHON:-/home/xieyan/.venvs/mypythonenv/bin/python}"
+PYTHON="${EXMEMO_VOICE_PYTHON:-/home/xieyan/.venvs/mypythonenv/bin/python}"
 
 usage() {
     echo "用法：$0 <txt文件> [--engine kokoro|edge] [--no-play]" >&2
