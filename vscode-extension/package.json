@@ -1,7 +1,7 @@
 {
   "name": "voice",
   "displayName": "exmemo-voice",
-  "description": "右键把选中文本或文件交给 exmemo-voice 朗读（默认 edge，可切换 kokoro），可随时停止。",
+  "description": "右键把选中文本或文件交给 exmemo-voice 朗读（默认 edge，可切换 kokoro），可随时停止；也可以用本地语音识别，把说的话插入光标处。",
   "version": "0.0.1",
   "publisher": "exmemo",
   "private": true,
@@ -11,23 +11,29 @@
   },
   "main": "./extension.js",
   "activationEvents": [
+    "onStartupFinished",
     "onCommand:exmemoVoice.play",
     "onCommand:exmemoVoice.playFile",
-    "onCommand:exmemoVoice.stop"
+    "onCommand:exmemoVoice.stop",
+    "onCommand:exmemoVoice.asrToggle"
   ],
   "contributes": {
     "commands": [
       {
         "command": "exmemoVoice.play",
-        "title": "exmemo-voice: 播放"
+        "title": "exmemo-voice: 朗读（开始 / 停止）"
       },
       {
         "command": "exmemoVoice.playFile",
-        "title": "exmemo-voice: 播放"
+        "title": "exmemo-voice: 朗读（开始 / 停止）"
       },
       {
         "command": "exmemoVoice.stop",
         "title": "exmemo-voice: 停止"
+      },
+      {
+        "command": "exmemoVoice.asrToggle",
+        "title": "exmemo-voice: 语音输入（开始 / 停止）"
       }
     ],
     "menus": {
@@ -37,9 +43,8 @@
           "group": "navigation@1"
         },
         {
-          "command": "exmemoVoice.stop",
-          "group": "navigation@2",
-          "when": "exmemoVoice.isPlaying"
+          "command": "exmemoVoice.asrToggle",
+          "group": "navigation@3"
         }
       ],
       "explorer/context": [
@@ -47,11 +52,6 @@
           "command": "exmemoVoice.playFile",
           "group": "navigation@1",
           "when": "!explorerResourceIsFolder"
-        },
-        {
-          "command": "exmemoVoice.stop",
-          "group": "navigation@2",
-          "when": "exmemoVoice.isPlaying"
         }
       ],
       "commandPalette": [
@@ -85,6 +85,31 @@
           "type": "string",
           "default": "/exports/mine/exmemo-voice/play_tts.sh",
           "description": "朗读脚本的绝对路径（会以 bash 方式调用，参数为待读文本文件路径）。"
+        },
+        "exmemoVoice.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "运行 asr.py 的 Python 解释器。留空时依次使用环境变量 EXMEMO_VOICE_PYTHON、系统 python3。需要已安装 sherpa-onnx 与 sounddevice。"
+        },
+        "exmemoVoice.asrScriptPath": {
+          "type": "string",
+          "default": "",
+          "description": "语音识别脚本 asr.py 的绝对路径。留空时使用朗读脚本所在目录下的 asr.py。"
+        },
+        "exmemoVoice.asrModelDir": {
+          "type": "string",
+          "default": "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
+          "description": "Paraformer 语音识别模型目录（需含 model.int8.onnx 与 tokens.txt）。"
+        },
+        "exmemoVoice.asrVadModelPath": {
+          "type": "string",
+          "default": "/exports/download/asr/silero_vad.onnx",
+          "description": "Silero VAD 模型文件（silero_vad.onnx）的绝对路径。"
+        },
+        "exmemoVoice.asrDevice": {
+          "type": "string",
+          "default": "",
+          "description": "麦克风设备编号或名称，留空使用系统默认输入。可用 python -m sounddevice 查看。"
         }
       }
     }

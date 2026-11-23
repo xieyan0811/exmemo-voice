@@ -1,7 +1,5 @@
 import argparse
 import asyncio
-import os
-import re
 import shutil
 import subprocess
 import sys
@@ -14,25 +12,10 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from misaki import zh
 
-# 模型路径优先读取环境变量（VS Code 扩展会通过它传入设置中的路径）。
-MODEL_PATH = os.environ.get("EXMEMO_VOICE_KOKORO_MODEL", "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx")
-VOICES_PATH = os.environ.get("EXMEMO_VOICE_KOKORO_VOICES", "/exports/download/onnx/voices-v1.1-zh.bin")
-VOICE = "zf_001"
-SPEED = 1.0
+import config
+from text_clean import clean_line
+
 UNKNOWN_PHONEME = "❓"  # misaki 遇到无法识别的字符时输出的占位符
-
-
-# 去掉 Markdown 标记、链接和无法朗读的符号，只保留文字与常见标点。
-def clean_line(line):
-    line = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
-    line = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
-    line = re.sub(r"^\s*#{1,6}\s*", "", line)
-    line = re.sub(r"^\s*(?:[-+*>]|\d+\.)\s+", "", line)
-    line = re.sub(r"[*`_~|<>{}\[\]\\]", " ", line)
-    line = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9\s，。！？；：、,.!?;:'\"“”‘’（）()%+\-/]", " ", line)
-    line = " ".join(line.split())
-    # 没有任何文字或数字的行（如分隔线、纯符号）直接丢弃
-    return line if re.search(r"[\u4e00-\u9fffA-Za-z0-9]", line) else ""
 
 
 # 中文用 Kokoro 中文版配套的 Misaki G2P；夹杂的英文用 eSpeak 转音素。
@@ -82,8 +65,8 @@ async def read_text_file(txt_path, kokoro, g2p, play):
             try:
                 async for samples, chunk_sample_rate in kokoro.create_stream(
                     phonemes,
-                    voice=VOICE,
-                    speed=SPEED,
+                    voice=config.KOKORO_VOICE,
+                    speed=config.KOKORO_SPEED,
                     is_phonemes=True,
                 ):
                     if first_chunk_at is None:
@@ -141,12 +124,12 @@ def main():
     if not args.txt.is_file():
         sys.exit(f"文件不存在：{args.txt}")
 
-    if not Path(MODEL_PATH).is_file():
-        sys.exit(f"找不到 Kokoro 模型文件：{MODEL_PATH}（可设置环境变量 EXMEMO_VOICE_KOKORO_MODEL）")
-    if not Path(VOICES_PATH).is_file():
-        sys.exit(f"找不到 Kokoro 音色文件：{VOICES_PATH}（可设置环境变量 EXMEMO_VOICE_KOKORO_VOICES）")
+    if not Path(config.KOKORO_MODEL).is_file():
+        sys.exit(f"找不到 Kokoro 模型文件：{config.KOKORO_MODEL}（可在 config.json 的 kokoro_model 或环境变量 EXMEMO_VOICE_KOKORO_MODEL 中设置）")
+    if not Path(config.KOKORO_VOICES).is_file():
+        sys.exit(f"找不到 Kokoro 音色文件：{config.KOKORO_VOICES}（可在 config.json 的 kokoro_voices 或环境变量 EXMEMO_VOICE_KOKORO_VOICES 中设置）")
 
-    kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
+    kokoro = Kokoro(config.KOKORO_MODEL, config.KOKORO_VOICES)
     g2p = zh.ZHG2P(version="1.1", en_callable=english_g2p)
     asyncio.run(read_text_file(args.txt, kokoro, g2p, play=not args.no_play))
 

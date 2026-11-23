@@ -1,6 +1,5 @@
 import argparse
 import asyncio
-import re
 import shutil
 import subprocess
 import sys
@@ -11,28 +10,16 @@ import edge_tts
 import numpy as np
 import soundfile as sf
 
-VOICE = "zh-CN-XiaoxiaoNeural"  # 中文女声，可换成 zh-CN-YunxiNeural 等
-RATE = "+0%"                    # 语速，例如 "+20%" 或 "-10%"
-VOLUME = "+0%"
-SAMPLE_RATE = 24000             # edge-tts 输出为 24kHz 单声道 mp3
+import config
+from text_clean import clean_line
 
-
-# 去掉 Markdown 标记、链接和无法朗读的符号，只保留文字与常见标点。
-def clean_line(line):
-    line = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
-    line = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
-    line = re.sub(r"^\s*#{1,6}\s*", "", line)
-    line = re.sub(r"^\s*(?:[-+*>]|\d+\.)\s+", "", line)
-    line = re.sub(r"[*`_~|<>{}\[\]\\]", " ", line)
-    line = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9\s，。！？；：、,.!?;:'\"“”‘’（）()%+\-/]", " ", line)
-    line = " ".join(line.split())
-    # 没有任何文字或数字的行（如分隔线、纯符号）直接丢弃
-    return line if re.search(r"[\u4e00-\u9fffA-Za-z0-9]", line) else ""
+SAMPLE_RATE = 24000  # edge-tts 输出为 24kHz 单声道 mp3
 
 
 async def synthesize(text):
     """调用 edge-tts，返回整句的 mp3 字节。"""
-    communicate = edge_tts.Communicate(text, VOICE, rate=RATE, volume=VOLUME)
+    communicate = edge_tts.Communicate(text, config.EDGE_VOICE,
+                                       rate=config.EDGE_RATE, volume=config.EDGE_VOLUME)
     buffer = bytearray()
     async for message in communicate.stream():
         if message["type"] == "audio":

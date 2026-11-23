@@ -1,0 +1,14 @@
+{
+    "tts_engine": "edge",
+    "edge_voice": "zh-CN-XiaoxiaoNeural",
+    "edge_rate": "+0%",
+    "edge_volume": "+0%",
+    "kokoro_model": "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx",
+    "kokoro_voices": "/exports/download/onnx/voices-v1.1-zh.bin",
+    "kokoro_voice": "zf_001",
+    "kokoro_speed": 1.0,
+    "asr_model_dir": "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
+    "asr_vad_model": "/exports/download/asr/silero_vad.onnx",
+    "asr_threads": 4,
+    "asr_silence": 0.6
+}
