@@ -14,14 +14,14 @@ function activate(context) {
   statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusItem.text = '$(debug-stop) exmemo-voice: 停止';
   statusItem.tooltip = '点击停止 exmemo-voice 朗读';
-  statusItem.command = 'kokoroPlayer.stop';
+  statusItem.command = 'exmemoVoice.stop';
 
   context.subscriptions.push(
     output,
     statusItem,
-    vscode.commands.registerCommand('kokoroPlayer.play', playEditorContent),
-    vscode.commands.registerCommand('kokoroPlayer.playFile', playFileFromExplorer),
-    vscode.commands.registerCommand('kokoroPlayer.stop', () => stop(false))
+    vscode.commands.registerCommand('exmemoVoice.play', playEditorContent),
+    vscode.commands.registerCommand('exmemoVoice.playFile', playFileFromExplorer),
+    vscode.commands.registerCommand('exmemoVoice.stop', () => stop(false))
   );
 }
 
@@ -30,7 +30,7 @@ function deactivate() {
 }
 
 function setPlaying(playing) {
-  vscode.commands.executeCommand('setContext', 'kokoroPlayer.isPlaying', playing);
+  vscode.commands.executeCommand('setContext', 'exmemoVoice.isPlaying', playing);
   if (playing) {
     statusItem.show();
   } else {
@@ -42,7 +42,7 @@ function setPlaying(playing) {
  * 读取设置：脚本路径、引擎、Kokoro 模型与音色文件路径。
  */
 function getConfig() {
-  const cfg = vscode.workspace.getConfiguration('kokoroPlayer');
+  const cfg = vscode.workspace.getConfiguration('exmemoVoice');
   return {
     script: cfg.get('scriptPath', ''),
     engine: cfg.get('engine', 'edge'),
@@ -78,12 +78,12 @@ function startPlayback(filePath, tempFile) {
   const cfg = getConfig();
   const script = cfg.script;
   if (!script || !fs.existsSync(script)) {
-    vscode.window.showErrorMessage(`找不到朗读脚本：${script}（可在设置 kokoroPlayer.scriptPath 中修改）`);
+    vscode.window.showErrorMessage(`找不到朗读脚本：${script}（可在设置 exmemoVoice.scriptPath 中修改）`);
     removeQuietly(tempFile);
     return;
   }
   if (cfg.engine === 'kokoro' && cfg.kokoroModel && !fs.existsSync(cfg.kokoroModel)) {
-    vscode.window.showErrorMessage(`找不到 Kokoro 模型：${cfg.kokoroModel}（可在设置 kokoroPlayer.kokoroModelPath 中修改）`);
+    vscode.window.showErrorMessage(`找不到 Kokoro 模型：${cfg.kokoroModel}（可在设置 exmemoVoice.kokoroModelPath 中修改）`);
     removeQuietly(tempFile);
     return;
   }

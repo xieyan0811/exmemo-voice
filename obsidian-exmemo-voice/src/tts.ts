@@ -7,7 +7,7 @@ import type { ExMemoVoiceSettings } from "./settings";
 
 /**
  * 朗读：把文本写入临时文件，交给项目里的 play_tts.sh 合成并播放。
- * 与 VS Code 扩展 kokoro-player 使用同一条命令链路。
+ * 与 VS Code 扩展 exmemo.voice 使用同一条命令链路。
  */
 export class TtsPlayer {
   private proc: ChildProcess | null = null;

@@ -37,7 +37,7 @@ pnpm run build:install   # 构建并复制到 Nexus 库的 .obsidian/plugins/exm
 
 - 停止语音输入时，正在说的半句可能丢失，因为 VAD 只在一句说完后才输出。
 - 子进程的输出与错误信息写入开发者控制台（Ctrl+Shift+I），标签为 `[exmemo-voice]`。
-- 插件本身不做识别或合成，只负责启动与停止 exmemo-voice 的脚本，与 VS Code 扩展 `kokoro-player` 的做法一致。
+- 插件本身不做识别或合成，只负责启动与停止 exmemo-voice 的脚本，与 VS Code 扩展 `exmemo.voice` 的做法一致。
 
 ## 开源前待办
 
@@ -45,6 +45,6 @@ pnpm run build:install   # 构建并复制到 Nexus 库的 .obsidian/plugins/exm
 - 写明测试范围：目前只在 Linux 下测试，ASR 为中文 Paraformer。Windows 与英文未测，README 需明确标注。
 - Windows 支持暂不做：TTS 目前依赖 `bash play_tts.sh`，停止逻辑依赖进程组，两者在 Windows 上都不成立。
 - 添加 LICENSE。
-- 顶层 README 说明三个组件：命令行（`play_tts.sh`、`asr.py`）、VS Code 扩展（`kokoro-player`）、Obsidian 插件（本目录）。
+- 顶层 README 说明三个组件：命令行（`play_tts.sh`、`asr.py`）、VS Code 扩展（`exmemo.voice`）、Obsidian 插件（本目录）。
 - 仓库描述：本地离线语音工具：朗读与中文语音输入，附 VS Code 与 Obsidian 插件。
 - 补充模型下载与依赖安装说明。

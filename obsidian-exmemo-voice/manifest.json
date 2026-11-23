@@ -1,9 +1,9 @@
 {
   "id": "exmemo-voice",
-  "name": "exmemo-voice",
+  "name": "ExMemo Voice",
   "version": "0.1.0",
   "minAppVersion": "1.4.5",
-  "description": "朗读当前笔记或选区（edge / kokoro），并用本地 ASR 把语音输入到笔记中。",
+  "description": "朗读当前笔记或选区，并用本地 ASR 把语音输入到笔记中。",
   "author": "xieyan0811",
   "authorUrl": "https://github.com/xieyan0811",
   "isDesktopOnly": true

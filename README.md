@@ -15,7 +15,7 @@ exmemo-voice/
 ├── kokoro.py          Kokoro 合成脚本
 ├── edge.py            edge-tts 合成脚本，参数与 kokoro.py 一致
 ├── install.sh         安装 / 卸载命令行工具
-└── kokoro-player/     VS Code 扩展（右键播放 / 停止）
+└── vscode-extension/  VS Code 扩展（右键播放 / 停止）
 ```
 
 ## 依赖
@@ -91,7 +91,7 @@ exmemo-voice 文章.txt --engine edge
 
 ## VS Code 扩展
 
-扩展位于 [kokoro-player](kokoro-player/)，功能：
+扩展位于 [vscode-extension](vscode-extension/)，扩展 id 为 `exmemo.voice`，功能：
 
 - 编辑器右键：`exmemo-voice: 播放`（有选区读选区，否则读全文）、`exmemo-voice: 停止`。
 - 资源管理器右键文件：`exmemo-voice: 播放`。
@@ -99,15 +99,15 @@ exmemo-voice 文章.txt --engine edge
 安装方法是把扩展目录链接到 VS Code 扩展目录，然后重新加载窗口：
 
 ```bash
-ln -sfn /exports/mine/exmemo-voice/kokoro-player ~/.vscode/extensions/xieyan.kokoro-player-0.0.1
+ln -sfn /exports/mine/exmemo-voice/vscode-extension ~/.vscode/extensions/exmemo.voice-0.0.1
 ```
 
-在 VS Code 设置中搜索 `kokoroPlayer` 可以修改：
+在 VS Code 设置中搜索 `exmemoVoice` 可以修改：
 
-- `kokoroPlayer.engine`：`edge` 或 `kokoro`，默认 `edge`。
-- `kokoroPlayer.kokoroModelPath`：Kokoro 模型文件（.onnx）路径。
-- `kokoroPlayer.kokoroVoicesPath`：Kokoro 音色文件（.bin）路径。
-- `kokoroPlayer.scriptPath`：朗读脚本路径。项目移动后需要修改。
+- `exmemoVoice.engine`：`edge` 或 `kokoro`，默认 `edge`。
+- `exmemoVoice.kokoroModelPath`：Kokoro 模型文件（.onnx）路径。
+- `exmemoVoice.kokoroVoicesPath`：Kokoro 音色文件（.bin）路径。
+- `exmemoVoice.scriptPath`：朗读脚本路径。项目移动后需要修改。
 
 ## 注意事项
 
@@ -118,4 +118,3 @@ ln -sfn /exports/mine/exmemo-voice/kokoro-player ~/.vscode/extensions/xieyan.kok
 
 - 把 `clean_line` 等重复代码抽成公共模块。
 - 把模型路径、音色等配置集中到一个配置文件。
-- 扩展名 `kokoro-player` 可以改为 `exmemo-voice`。
