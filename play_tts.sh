@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# exmemo-voice 朗读入口（Linux / macOS）。实际逻辑在 play_tts.py 中，本脚本只负责选择 Python 解释器。
+# exmemo-voice 朗读入口（Linux / macOS）。实际逻辑在 src/play_tts.py 中，本脚本只负责选择 Python 解释器。
 #
 # 用法：
 #   ./play_tts.sh 文章.txt [--engine kokoro|edge] [--no-play]
@@ -12,4 +12,4 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PYTHON="${EXMEMO_VOICE_PYTHON:-/home/xieyan/.venvs/mypythonenv/bin/python}"
 
-exec "$PYTHON" "$HERE/play_tts.py" "$@"
+exec "$PYTHON" "$HERE/src/play_tts.py" "$@"

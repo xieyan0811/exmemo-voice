@@ -53,7 +53,7 @@ export class ExMemoVoiceSettingTab extends PluginSettingTab {
         }),
       );
 
-    this.textSetting("projectPath", "项目目录", "包含 play_tts.sh 与 asr.py 的 exmemo-voice 目录。");
+    this.textSetting("projectPath", "项目目录", "包含 play_tts.sh 与 src/asr.py 的 exmemo-voice 目录。");
     this.textSetting("pythonPath", "Python 解释器", "装有 sherpa-onnx、sounddevice、numpy、edge-tts 等依赖的解释器。");
 
     new Setting(containerEl)

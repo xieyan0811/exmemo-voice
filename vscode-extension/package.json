@@ -94,7 +94,7 @@
         "exmemoVoice.asrScriptPath": {
           "type": "string",
           "default": "",
-          "description": "语音识别脚本 asr.py 的绝对路径。留空时使用朗读脚本所在目录下的 asr.py。"
+          "description": "语音识别脚本 asr.py 的绝对路径。留空时使用项目 src 目录下的 asr.py。"
         },
         "exmemoVoice.asrModelDir": {
           "type": "string",

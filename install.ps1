@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$PlayScript = Join-Path $ProjectDir 'play_tts.py'
+$PlayScript = Join-Path (Join-Path $ProjectDir 'src') 'play_tts.py'
 $Target = Join-Path $BinDir 'exmemo-voice.cmd'
 
 if ($Uninstall) {

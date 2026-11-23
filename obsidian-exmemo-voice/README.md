@@ -1,6 +1,6 @@
 # obsidian-exmemo-voice
 
-在 Obsidian 中调用 exmemo-voice：朗读当前笔记或选区，并用本地 ASR 把语音输入到笔记里。依赖项目根目录的 `play_tts.sh` 与 `asr.py`，只支持桌面端。
+在 Obsidian 中调用 exmemo-voice：朗读当前笔记或选区，并用本地 ASR 把语音输入到笔记里。依赖项目根目录的 `play_tts.sh` 与 `src/asr.py`，只支持桌面端。
 
 ## 功能
 
@@ -45,6 +45,6 @@ pnpm run build:install   # 构建并复制到 Nexus 库的 .obsidian/plugins/exm
 - 写明测试范围：目前只在 Linux 下测试，ASR 为中文 Paraformer。Windows 与英文未测，README 需明确标注。
 - Windows 支持暂不做：TTS 目前依赖 `bash play_tts.sh`，停止逻辑依赖进程组，两者在 Windows 上都不成立。
 - 添加 LICENSE。
-- 顶层 README 说明三个组件：命令行（`play_tts.sh`、`asr.py`）、VS Code 扩展（`exmemo.voice`）、Obsidian 插件（本目录）。
+- 顶层 README 说明三个组件：命令行（`play_tts.sh`、`src/asr.py`）、VS Code 扩展（`exmemo.voice`）、Obsidian 插件（本目录）。
 - 仓库描述：本地离线语音工具：朗读与中文语音输入，附 VS Code 与 Obsidian 插件。
 - 补充模型下载与依赖安装说明。

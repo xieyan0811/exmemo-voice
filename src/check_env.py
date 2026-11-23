@@ -4,7 +4,7 @@
 只做检查，不安装、不修改任何文件。
 
 用法：
-    python scripts/check_env.py [--only asr|edge|kokoro|all]
+    python src/check_env.py [--only asr|edge|kokoro|all]
                                 [--asr-model-dir DIR] [--vad-model FILE]
                                 [--kokoro-model FILE] [--kokoro-voices FILE]
 
@@ -17,15 +17,12 @@ import os
 import platform
 import shutil
 import sys
-from pathlib import Path
 
-# 让 config.py（项目根目录）可以被导入
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import config  # noqa: E402
+import config
 
 GROUPS = ["asr", "edge", "kokoro"]
 
-# 默认模型路径来自项目根目录的 config.py（可被 config.json 或环境变量覆盖）
+# 默认模型路径来自 config.py（可被 config.json 或环境变量覆盖）
 
 TITLES = {
     "asr": "语音识别（ASR）",

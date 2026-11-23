@@ -101,20 +101,20 @@ function playerCommand(cfg, args) {
     const python = vscode.workspace.getConfiguration('exmemoVoice').get('pythonPath', '')
       || process.env.EXMEMO_VOICE_PYTHON
       || 'python';
-    return { cmd: python, args: [path.join(path.dirname(cfg.script), 'play_tts.py'), ...args] };
+    return { cmd: python, args: [path.join(path.dirname(cfg.script), 'src', 'play_tts.py'), ...args] };
   }
   return { cmd: 'bash', args: [cfg.script, ...args] };
 }
 
 /**
- * 读取语音识别设置。asrScriptPath 留空时，取朗读脚本所在目录下的 asr.py。
+ * 读取语音识别设置。asrScriptPath 留空时，取项目 src 目录下的 asr.py。
  */
 function getAsrConfig() {
   const cfg = vscode.workspace.getConfiguration('exmemoVoice');
   const playScript = cfg.get('scriptPath', '');
   return {
     python: cfg.get('pythonPath', '') || process.env.EXMEMO_VOICE_PYTHON || 'python3',
-    script: cfg.get('asrScriptPath', '') || path.join(path.dirname(playScript), 'asr.py'),
+    script: cfg.get('asrScriptPath', '') || path.join(path.dirname(playScript), 'src', 'asr.py'),
     modelDir: cfg.get('asrModelDir', ''),
     vadModel: cfg.get('asrVadModelPath', ''),
     device: cfg.get('asrDevice', ''),
@@ -168,7 +168,7 @@ function startAsr() {
   }
   const missing = missingAsrFiles(cfg);
   if (missing.length > 0) {
-    vscode.window.showErrorMessage(`语音识别缺少文件：${missing.join('、')}。可运行 scripts/check_env.py 查看详情。`);
+    vscode.window.showErrorMessage(`语音识别缺少文件：${missing.join('、')}。可运行 src/check_env.py 查看详情。`);
     return;
   }
 

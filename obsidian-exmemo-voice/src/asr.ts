@@ -23,7 +23,7 @@ export class AsrRecognizer {
   start(): void {
     if (this.proc) return;
     const settings = this.getSettings();
-    const script = join(settings.projectPath, "asr.py");
+    const script = join(settings.projectPath, "src", "asr.py");
     if (!existsSync(script)) {
       throw new Error(`找不到 asr.py：${script}（请在设置中填写 exmemo-voice 项目目录）`);
     }

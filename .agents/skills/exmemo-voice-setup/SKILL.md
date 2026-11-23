@@ -20,7 +20,7 @@ description: 引导用户安装和配置 exmemo-voice 的本地语音能力（ko
 在仓库根目录执行（用户指定的 Python 解释器优先）：
 
 ```bash
-python scripts/check_env.py
+python src/check_env.py
 ```
 
 脚本只检查，不修改任何文件。它会输出 [OK]、[缺少]、[提示] 三类标记，并在最后给出各部分是否通过。
@@ -28,15 +28,15 @@ python scripts/check_env.py
 可以只检查一部分：
 
 ```bash
-python scripts/check_env.py --only asr
-python scripts/check_env.py --only kokoro
-python scripts/check_env.py --only edge
+python src/check_env.py --only asr
+python src/check_env.py --only kokoro
+python src/check_env.py --only edge
 ```
 
 检查模型路径时传参数，例如：
 
 ```bash
-python scripts/check_env.py --only asr --asr-model-dir /path/to/sherpa-onnx-paraformer-zh-small-2024-03-09 --vad-model /path/to/silero_vad.onnx
+python src/check_env.py --only asr --asr-model-dir /path/to/sherpa-onnx-paraformer-zh-small-2024-03-09 --vad-model /path/to/silero_vad.onnx
 ```
 
 ## 第二步：按缺口安装
@@ -100,7 +100,7 @@ export TTS_ENGINE=edge
 - exmemoVoice.pythonPath：运行 asr.py 的 Python 解释器。
 - exmemoVoice.asrModelDir：Paraformer 模型目录。
 - exmemoVoice.asrVadModelPath：silero_vad.onnx 路径。
-- exmemoVoice.asrScriptPath：asr.py 路径，留空则使用朗读脚本所在目录下的 asr.py。
+- exmemoVoice.asrScriptPath：asr.py 路径，留空则使用项目 src 目录下的 asr.py。
 - exmemoVoice.asrDevice：麦克风编号，留空使用系统默认输入。
 - exmemoVoice.kokoroModelPath、exmemoVoice.kokoroVoicesPath：Kokoro 模型路径。
 
@@ -117,7 +117,7 @@ export TTS_ENGINE=edge
 2. 语音识别（命令行）：
 
    ```bash
-   python asr.py --model-dir <模型目录> --vad-model <silero_vad.onnx>
+   python src/asr.py --model-dir <模型目录> --vad-model <silero_vad.onnx>
    ```
 
    对着麦克风说一句话，stdout 应该输出一行识别结果。Ctrl+C 停止。
@@ -142,11 +142,11 @@ export TTS_ENGINE=edge
 
 已完成的部分（代码已就位，但尚未在 Windows 上实机运行）：
 
-- 朗读入口：play_tts.py 是跨平台实现，play_tts.sh 只是 Linux / macOS 的薄包装。Windows 直接用 `python play_tts.py 文件.txt --engine edge`。
-- 配置：config.py 统一读取配置，路径与音色写在 config.json（模板 config.example.json），不再散落在各脚本中。
+- 朗读入口：src/play_tts.py 是跨平台实现，play_tts.sh 只是 Linux / macOS 的薄包装。Windows 直接用 `python src/play_tts.py 文件.txt --engine edge`。
+- 配置：src/config.py 统一读取配置，路径与音色写在 config.json（模板 config.example.json），不再散落在各脚本中。
 - 安装：install.ps1 在 `$HOME\bin` 生成 exmemo-voice.cmd，不需要管理员权限，也不依赖软链接。
 - 停止进程：扩展在 Windows 下用 taskkill /T /F 结束进程树，POSIX 下仍用进程组。
-- 扩展启动朗读：Windows 下直接用 Python 运行 play_tts.py，不经过 bash。
+- 扩展启动朗读：Windows 下直接用 Python 运行 src/play_tts.py，不经过 bash。
 
 仍需在 Windows 上确认的部分：
 
@@ -155,7 +155,7 @@ export TTS_ENGINE=edge
 - 进程停止：确认 taskkill 能结束 python 及其子进程（音频播放器），没有残留声音。
 - 麦克风：sounddevice 在 Windows 一般无需额外安装，编号以 python -m sounddevice 的输出为准。
 - 默认路径：config.example.json 中是 /exports/... 的 Linux 路径，Windows 用户需要在 config.json 或 VS Code 设置中改为自己的路径。
-- 检查脚本 scripts/check_env.py 本身是跨平台的，可以直接在 Windows 上运行。
+- 检查脚本 src/check_env.py 本身是跨平台的，可以直接在 Windows 上运行。
 
 ## 完成后
 

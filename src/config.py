@@ -8,7 +8,7 @@ import json
 import os
 from pathlib import Path
 
-CONFIG_FILE = Path(__file__).resolve().parent / "config.json"
+CONFIG_FILE = Path(__file__).resolve().parents[1] / "config.json"
 
 DEFAULTS = {
     "tts_engine": "edge",                                          # edge 或 kokoro
