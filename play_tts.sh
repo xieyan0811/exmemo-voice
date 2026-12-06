@@ -10,6 +10,10 @@ set -euo pipefail
 
 # 解析软链接，保证从 ~/.local/bin 等位置调用时也能找到项目目录。
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-PYTHON="${EXMEMO_VOICE_PYTHON:-/home/xieyan/.venvs/mypythonenv/bin/python}"
+DEFAULT_VENV="$HOME/.venvs/exmemo-voice/bin/python"
+PYTHON="${EXMEMO_VOICE_PYTHON:-$DEFAULT_VENV}"
+if [ ! -x "$PYTHON" ]; then
+  PYTHON="$(command -v python3)"
+fi
 
 exec "$PYTHON" "$HERE/src/play_tts.py" "$@"

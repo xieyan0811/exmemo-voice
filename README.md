@@ -95,3 +95,4 @@ python src/asr.py --model-dir <模型目录> --vad-model <silero_vad.onnx>
 ## 待办
 
 - Windows 实机验证（play_tts.py、install.ps1、扩展中的 taskkill）。移植清单见 [exmemo-voice-setup 技能](.agents/skills/exmemo-voice-setup/SKILL.md)。
+
