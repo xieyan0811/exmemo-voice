@@ -98,13 +98,8 @@
         },
         "exmemoVoice.asrModelDir": {
           "type": "string",
-          "default": "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
-          "description": "Paraformer 语音识别模型目录（需含 model.int8.onnx 与 tokens.txt）。"
-        },
-        "exmemoVoice.asrVadModelPath": {
-          "type": "string",
-          "default": "/exports/download/asr/silero_vad.onnx",
-          "description": "Silero VAD 模型文件（silero_vad.onnx）的绝对路径。"
+          "default": "/exports/download/asr/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
+          "description": "流式语音识别模型目录（需含 encoder.int8.onnx、decoder.onnx、joiner.int8.onnx 与 tokens.txt）。"
         },
         "exmemoVoice.asrDevice": {
           "type": "string",

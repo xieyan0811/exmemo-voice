@@ -7,8 +7,7 @@
     "kokoro_voices": "/exports/download/onnx/voices-v1.1-zh.bin",
     "kokoro_voice": "zf_001",
     "kokoro_speed": 1.0,
-    "asr_model_dir": "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
-    "asr_vad_model": "/exports/download/asr/silero_vad.onnx",
+    "asr_stream_model_dir": "/exports/download/asr/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
     "asr_threads": 4,
     "asr_silence": 0.6
 }

@@ -10,7 +10,6 @@ export interface ExMemoVoiceSettings {
   kokoroModelPath: string;
   kokoroVoicesPath: string;
   asrModelDir: string;
-  vadModelPath: string;
   asrThreads: number;
   asrSilence: number;
   showStatusButtons: boolean;
@@ -22,14 +21,13 @@ export const DEFAULT_SETTINGS: ExMemoVoiceSettings = {
   ttsEngine: "edge",
   kokoroModelPath: "/exports/download/onnx/kokoro-v1.1-zh.fp16.onnx",
   kokoroVoicesPath: "/exports/download/onnx/voices-v1.1-zh.bin",
-  asrModelDir: "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
-  vadModelPath: "/exports/download/asr/silero_vad.onnx",
+  asrModelDir: "/exports/download/asr/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
   asrThreads: 4,
   asrSilence: 0.6,
   showStatusButtons: true,
 };
 
-type TextKey = "projectPath" | "pythonPath" | "kokoroModelPath" | "kokoroVoicesPath" | "asrModelDir" | "vadModelPath";
+type TextKey = "projectPath" | "pythonPath" | "kokoroModelPath" | "kokoroVoicesPath" | "asrModelDir";
 type NumberKey = "asrThreads" | "asrSilence";
 
 export class ExMemoVoiceSettingTab extends PluginSettingTab {
@@ -72,8 +70,7 @@ export class ExMemoVoiceSettingTab extends PluginSettingTab {
 
     this.textSetting("kokoroModelPath", "Kokoro 模型", "kokoro-v1.1-zh.fp16.onnx 的路径；留空则使用脚本默认值。");
     this.textSetting("kokoroVoicesPath", "Kokoro 音色", "voices-v1.1-zh.bin 的路径；留空则使用脚本默认值。");
-    this.textSetting("asrModelDir", "ASR 模型目录", "Paraformer 模型解压后的目录。");
-    this.textSetting("vadModelPath", "VAD 模型", "silero_vad.onnx 的路径。");
+    this.textSetting("asrModelDir", "ASR 模型目录", "流式 ASR 模型解压后的目录。");
     this.numberSetting("asrThreads", "ASR 线程数", "推理使用的线程数。");
     this.numberSetting("asrSilence", "ASR 判停时长（秒）", "停顿多久算一句话说完。");
   }

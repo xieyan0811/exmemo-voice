@@ -7,7 +7,7 @@ import type { ExMemoVoiceSettings } from "./settings";
 export type AsrState = "idle" | "loading" | "listening";
 
 /**
- * 语音输入：启动项目里的 asr.py，它每识别出一句就向 stdout 打印一行，这里逐行交给编辑器。
+ * 语音输入：启动项目里的 asr.py，它流式输出新增文字，这里收到一块就交给编辑器插入。
  */
 export class AsrRecognizer {
   state: AsrState = "idle";
@@ -30,14 +30,13 @@ export class AsrRecognizer {
     if (!existsSync(settings.asrModelDir)) {
       throw new Error(`找不到 ASR 模型目录：${settings.asrModelDir}`);
     }
-    if (!existsSync(settings.vadModelPath)) {
-      throw new Error(`找不到 VAD 模型：${settings.vadModelPath}`);
+    if (!existsSync(join(settings.asrModelDir, "encoder.int8.onnx"))) {
+      throw new Error(`ASR 模型目录缺少 encoder.int8.onnx：${settings.asrModelDir}`);
     }
 
     const args = [
       script,
       "--model-dir", settings.asrModelDir,
-      "--vad-model", settings.vadModelPath,
       "--threads", String(settings.asrThreads),
       "--silence", String(settings.asrSilence),
     ];
@@ -48,17 +47,10 @@ export class AsrRecognizer {
     this.state = "loading";
     this.onChange();
 
-    let pending = "";
     proc.stdout?.setEncoding("utf8");
     proc.stdout?.on("data", (chunk: string) => {
-      pending += chunk;
-      let newline = pending.indexOf("\n");
-      while (newline >= 0) {
-        const line = pending.slice(0, newline).trim();
-        pending = pending.slice(newline + 1);
-        if (line) this.onText(line);
-        newline = pending.indexOf("\n");
-      }
+      // 流式输出：chunk 里是新增文字，换行表示一句结束（插入端按一行处理）
+      if (chunk) this.onText(chunk);
     });
 
     proc.stderr?.setEncoding("utf8");
@@ -76,8 +68,6 @@ export class AsrRecognizer {
       this.reset(proc);
     });
     proc.on("exit", (code, signal) => {
-      const rest = pending.trim();
-      if (rest) this.onText(rest);
       this.log(`[结束] code=${code} signal=${signal}`);
       this.reset(proc);
     });

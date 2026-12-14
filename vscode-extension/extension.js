@@ -11,6 +11,7 @@ let asrChild = null;        // 当前正在收音的 asr.py 进程
 let asrStatusItem = null;   // 状态栏的语音输入按钮
 let lastEditor = null;      // 最近激活过的文本编辑器，焦点不在编辑器时用它插入识别结果
 let asrChain = Promise.resolve(); // 识别结果按顺序插入，避免并发编辑互相覆盖
+let asrWarnedNoEditor = false;    // 本次收音已提示过“没有可插入的编辑器”，流式增量下只提示一次
 
 function activate(context) {
   output = vscode.window.createOutputChannel('exmemo-voice');
@@ -116,7 +117,6 @@ function getAsrConfig() {
     python: cfg.get('pythonPath', '') || process.env.EXMEMO_VOICE_PYTHON || 'python3',
     script: cfg.get('asrScriptPath', '') || path.join(path.dirname(playScript), 'src', 'asr.py'),
     modelDir: cfg.get('asrModelDir', ''),
-    vadModel: cfg.get('asrVadModelPath', ''),
     device: cfg.get('asrDevice', ''),
   };
 }
@@ -125,13 +125,14 @@ function getAsrConfig() {
  * 返回缺失的语音识别文件；为空数组表示都存在。
  */
 function missingAsrFiles(cfg) {
-  if (!cfg.modelDir || !cfg.vadModel) {
-    return ['asrModelDir 或 asrVadModelPath 未设置'];
+  if (!cfg.modelDir) {
+    return ['asrModelDir 未设置'];
   }
   const files = [
-    path.join(cfg.modelDir, 'model.int8.onnx'),
+    path.join(cfg.modelDir, 'encoder.int8.onnx'),
+    path.join(cfg.modelDir, 'decoder.onnx'),
+    path.join(cfg.modelDir, 'joiner.int8.onnx'),
     path.join(cfg.modelDir, 'tokens.txt'),
-    cfg.vadModel,
   ];
   return files.filter((f) => !fs.existsSync(f));
 }
@@ -172,7 +173,7 @@ function startAsr() {
     return;
   }
 
-  const args = [cfg.script, '--model-dir', cfg.modelDir, '--vad-model', cfg.vadModel];
+  const args = [cfg.script, '--model-dir', cfg.modelDir];
   if (cfg.device) {
     args.push('--device', cfg.device);
   }
@@ -187,14 +188,12 @@ function startAsr() {
   });
   asrChild = proc;
   setAsrRecording(true);
+  asrWarnedNoEditor = false;
 
-  // stdout 每行是一句识别结果，半行留到下一个数据块再处理
-  let pending = '';
+  // 流式输出：数据块里是新增的文字，换行只表示一句结束（VS Code 里不插换行）
   proc.stdout.on('data', (d) => {
-    pending += d.toString();
-    const lines = pending.split('\n');
-    pending = lines.pop();
-    lines.forEach((line) => insertRecognized(line));
+    const text = d.toString().replace(/\n/g, '');
+    if (text) insertStreamChunk(text);
   });
   proc.stderr.on('data', (d) => output.append(d.toString()));
 
@@ -208,8 +207,6 @@ function startAsr() {
   });
 
   proc.on('exit', (code, signal) => {
-    insertRecognized(pending);
-    pending = '';
     output.appendLine(`[语音结束] code=${code} signal=${signal}`);
     if (asrChild === proc) {
       asrChild = null;
@@ -258,25 +255,25 @@ function currentEditor() {
 }
 
 /**
- * 接收一句识别结果，排队插入，保证多句按说话顺序写入。
+ * 接收流式识别出来的新增文字，排队按序插入光标处。
  */
-function insertRecognized(raw) {
-  const text = raw.trim();
-  if (!text) {
-    return;
-  }
+function insertStreamChunk(text) {
   asrChain = asrChain
-    .then(() => insertAtCursor(text))
+    .then(() => insertAtCursor(text, false))
     .catch((err) => output.appendLine(`[插入失败] ${err.message}`));
 }
 
 /**
  * 在编辑器光标处插入文字（有选区则替换选区），并把光标移到文字末尾。
+ * addSpace 只给整句用：流式增量是一小块一小块，不能按首尾字符补空格，否则会把英文单词切开。
  */
-async function insertAtCursor(text) {
+async function insertAtCursor(text, addSpace = true) {
   const editor = currentEditor();
   if (!editor) {
-    vscode.window.showWarningMessage(`没有可插入的编辑器，识别结果：${text}`);
+    if (!asrWarnedNoEditor) {
+      asrWarnedNoEditor = true;
+      output.appendLine(`[提示] 没有可插入的编辑器，识别内容：${text}`);
+    }
     return;
   }
 
@@ -286,7 +283,7 @@ async function insertAtCursor(text) {
 
   // 光标前后都是英文字母或数字时补一个空格，避免两句英文粘在一起
   let insert = text;
-  if (sel.start.character > 0) {
+  if (addSpace && sel.start.character > 0) {
     const before = doc.getText(new vscode.Range(sel.start.line, sel.start.character - 1, sel.start.line, sel.start.character));
     if (/[A-Za-z0-9]$/.test(before) && /^[A-Za-z0-9]/.test(text)) {
       insert = ` ${text}`;

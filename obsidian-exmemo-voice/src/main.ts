@@ -142,16 +142,15 @@ export default class ExMemoVoicePlugin extends Plugin {
   }
 
   /**
-   * 每识别出一句，在目标笔记光标处插入一行。
+   * 流式增量：把识别出来的新增文字插到目标笔记光标处，换行符原样插入。
    */
   private insertText(text: string): void {
     const view = this.asrTarget;
     const stillOpen = view !== null && this.app.workspace.getLeavesOfType("markdown").includes(view.leaf);
     if (!view || !stillOpen) {
-      new Notice(`语音识别结果（原笔记已关闭）：${text}`, 8000);
-      return;
+      return; // 流式下是碎片，原笔记关掉就不再往别处插
     }
-    view.editor.replaceSelection(`${text}\n`);
+    view.editor.replaceSelection(text);
   }
 
   updateStatus(): void {

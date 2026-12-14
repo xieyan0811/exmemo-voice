@@ -29,20 +29,19 @@ pnpm run build:install   # 构建并复制到 Nexus 库的 .obsidian/plugins/exm
 | Python 解释器 | /home/xieyan/.venvs/mypythonenv/bin/python |
 | TTS 引擎 | edge |
 | Kokoro 模型 / 音色 | 留空则使用脚本默认值 |
-| ASR 模型目录 | /exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09 |
-| VAD 模型 | /exports/download/asr/silero_vad.onnx |
+| ASR 模型目录 | /exports/download/asr/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05 |
 | ASR 线程数 / 判停时长 | 4 / 0.6 秒 |
 
 ## 说明
 
-- 停止语音输入时，正在说的半句可能丢失，因为 VAD 只在一句说完后才输出。
+- 语音输入走流式识别，边说边出字，停顿后自动断句换行；停止时会先把尾巴解完再退出。
 - 子进程的输出与错误信息写入开发者控制台（Ctrl+Shift+I），标签为 `[exmemo-voice]`。
 - 插件本身不做识别或合成，只负责启动与停止 exmemo-voice 的脚本，与 VS Code 扩展 `exmemo.voice` 的做法一致。
 
 ## 开源前待办
 
 - 清理默认路径：[settings.ts](src/settings.ts) 中的 `DEFAULT_SETTINGS` 仍是 `/home/xieyan`、`/exports/...` 等个人路径，改为空值或占位，并同步更新上面的设置表。
-- 写明测试范围：目前只在 Linux 下测试，ASR 为中文 Paraformer。Windows 与英文未测，README 需明确标注。
+- 写明测试范围：目前只在 Linux 下测试，ASR 为 X-ASR 流式模型（中英）。Windows 未测，README 需明确标注。
 - Windows 支持暂不做：TTS 目前依赖 `bash play_tts.sh`，停止逻辑依赖进程组，两者在 Windows 上都不成立。
 - 添加 LICENSE。
 - 顶层 README 说明三个组件：命令行（`play_tts.sh`、`src/asr.py`）、VS Code 扩展（`exmemo.voice`）、Obsidian 插件（本目录）。

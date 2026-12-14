@@ -1,6 +1,6 @@
 ---
 name: exmemo-voice-setup
-description: 引导用户安装和配置 exmemo-voice 的本地语音能力（kokoro/edge 朗读、Paraformer 语音识别 ASR、VS Code 扩展）。用户说“怎么装”“安装 exmemo-voice”“配置语音”“装本地模型”“语音识别跑不起来”“缺依赖”“在 Windows 上用”“换模型路径”“VS Code 语音输入不工作”时使用。负责检查环境、给出安装命令、下载模型、写配置（需用户确认）、验证与排错；不负责修改朗读或识别的核心逻辑。
+description: 引导用户安装和配置 exmemo-voice 的本地语音能力（kokoro/edge 朗读、X-ASR 流式语音识别 ASR、VS Code 扩展）。用户说“怎么装”“安装 exmemo-voice”“配置语音”“装本地模型”“语音识别跑不起来”“缺依赖”“在 Windows 上用”“换模型路径”“VS Code 语音输入不工作”时使用。负责检查环境、给出安装命令、下载模型、写配置（需用户确认）、验证与排错；不负责修改朗读或识别的核心逻辑。
 ---
 
 # exmemo-voice 安装与配置
@@ -36,7 +36,7 @@ python src/check_env.py --only edge
 检查模型路径时传参数，例如：
 
 ```bash
-python src/check_env.py --only asr --asr-model-dir /path/to/sherpa-onnx-paraformer-zh-small-2024-03-09 --vad-model /path/to/silero_vad.onnx
+python src/check_env.py --only asr --asr-model-dir /path/to/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05
 ```
 
 ## 第二步：按缺口安装
@@ -66,10 +66,9 @@ sudo apt install pulseaudio-utils  # 提供 paplay，用于播放
 
 ## 第三步：下载模型
 
-语音识别需要两个文件：
+语音识别需要一个模型目录（X-ASR 160ms 流式模型，自带标点）：
 
-- Paraformer 模型目录，内含 model.int8.onnx 和 tokens.txt。
-- Silero VAD 模型文件 silero_vad.onnx。
+- 内含 encoder.int8.onnx、decoder.onnx、joiner.int8.onnx 和 tokens.txt。
 
 Kokoro 朗读需要：
 
@@ -98,8 +97,7 @@ export TTS_ENGINE=edge
 在设置中搜索 exmemoVoice，可以配置：
 
 - exmemoVoice.pythonPath：运行 asr.py 的 Python 解释器。
-- exmemoVoice.asrModelDir：Paraformer 模型目录。
-- exmemoVoice.asrVadModelPath：silero_vad.onnx 路径。
+- exmemoVoice.asrModelDir：流式 ASR 模型目录（旧版 Paraformer 目录会被自动回退到 config 中的流式目录）。
 - exmemoVoice.asrScriptPath：asr.py 路径，留空则使用项目 src 目录下的 asr.py。
 - exmemoVoice.asrDevice：麦克风编号，留空使用系统默认输入。
 - exmemoVoice.kokoroModelPath、exmemoVoice.kokoroVoicesPath：Kokoro 模型路径。
@@ -117,10 +115,10 @@ export TTS_ENGINE=edge
 2. 语音识别（命令行）：
 
    ```bash
-   python src/asr.py --model-dir <模型目录> --vad-model <silero_vad.onnx>
+   python src/asr.py --model-dir <流式模型目录>
    ```
 
-   对着麦克风说一句话，stdout 应该输出一行识别结果。Ctrl+C 停止。
+   对着麦克风说一句话，文字会一边说一边出来，停顿后自动断句换行。Ctrl+C 停止。
 
 3. VS Code 扩展：确认扩展已链接到 `~/.vscode/extensions/exmemo.voice-0.0.1`，然后执行 Developer: Reload Window。状态栏应出现麦克风按钮，点击后说话，识别结果会插入到光标处。
 
@@ -128,7 +126,7 @@ export TTS_ENGINE=edge
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 退出码 2，提示缺少模型文件 | 模型路径错误或文件没下载 | 检查 --model-dir 与 --vad-model，见第三步 |
+| 退出码 2，提示缺少模型文件 | 模型路径错误或文件没下载 | 检查 --model-dir 是否指向流式模型目录，见第三步 |
 | sounddevice 报 OSError，找不到 PortAudio | 缺少 libportaudio2 | sudo apt install libportaudio2 |
 | 没有声音，或识别为空 | 默认麦克风不对 | 运行 python -m sounddevice 查看编号，设置 asrDevice |
 | kokoro 报 espeak 相关错误 | 未安装 espeak-ng | sudo apt install espeak-ng |

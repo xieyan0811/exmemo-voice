@@ -3,7 +3,7 @@
 本地离线语音小工具：朗读文本、中文语音识别，并附 VS Code 与 Obsidian 插件。
 
 - 朗读：kokoro（本地）或 edge（在线）两个引擎。
-- 语音识别：sherpa-onnx 的 Paraformer 与 Silero VAD，离线运行。
+- 语音识别：sherpa-onnx 的 X-ASR 160ms 流式模型，边说边出字、自带标点，离线运行。
 - VS Code 扩展：朗读、停止，语音输入到光标处。
 
 首次安装可以参考 [exmemo-voice-setup 技能](.agents/skills/exmemo-voice-setup/SKILL.md)，它会引导检查环境、安装依赖、下载模型和写配置。也可以直接运行 `python src/check_env.py` 检查环境。
@@ -17,7 +17,7 @@ exmemo-voice/
 ├── src/                                    Python 程序
 │   ├── play_tts.py                         朗读入口（--engine 选择引擎）
 │   ├── edge.py / kokoro.py                 两个合成引擎
-│   ├── asr.py                              麦克风语音识别
+│   ├── asr.py                              麦克风语音识别（流式，自带标点）
 │   └── config.py / text_clean.py / check_env.py
 ├── vscode-extension/                       VS Code 扩展
 ├── obsidian-exmemo-voice/                  Obsidian 插件
@@ -70,22 +70,23 @@ ln -sfn /exports/mine/exmemo-voice/vscode-extension ~/.vscode/extensions/exmemo.
 
 ## 语音识别（ASR）
 
-[src/asr.py](src/asr.py) 从麦克风收音，用 Silero VAD 切句，每识别出一句就在 stdout 输出一行。
+[src/asr.py](src/asr.py)：音频持续喂给 X-ASR 160ms 流式模型，边说边出字，模型自带标点，停顿自动断句换行。
 
 ```bash
 python src/asr.py
-python src/asr.py --model-dir <模型目录> --vad-model <silero_vad.onnx>
+python src/asr.py --model-dir <模型目录>
+python src/asr.py --wav a.wav --live     # 用音频文件模拟流式输入
 ```
 
 | 参数 | 说明 |
 | --- | --- |
-| --model-dir | Paraformer 模型目录（含 model.int8.onnx、tokens.txt） |
-| --vad-model | silero_vad.onnx 路径 |
+| --model-dir | 流式 ASR 模型目录（含 encoder.int8.onnx、decoder.onnx、joiner.int8.onnx、tokens.txt） |
 | --threads | 推理线程数 |
-| --silence | 判停静音时长（秒） |
+| --silence | 断句判定的静音时长（秒），映射到 endpoint 规则 |
 | --device | 麦克风编号或名称，用 `python -m sounddevice` 查看 |
+| --wav / --live | 用音频文件模拟流式输入，验证增量输出 |
 
-省略参数时使用配置中的 `asr_*` 项。模型缺失时以退出码 2 结束。Ctrl+C 停止。
+省略参数时使用配置中的 `asr_stream_model_dir`。模型缺失时以退出码 2 结束。Ctrl+C 停止。
 
 ## 注意事项
 

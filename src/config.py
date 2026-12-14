@@ -19,8 +19,7 @@ DEFAULTS = {
     "kokoro_voices": "/exports/download/onnx/voices-v1.1-zh.bin",
     "kokoro_voice": "zf_001",
     "kokoro_speed": 1.0,
-    "asr_model_dir": "/exports/download/asr/sherpa-onnx-paraformer-zh-small-2024-03-09",
-    "asr_vad_model": "/exports/download/asr/silero_vad.onnx",
+    "asr_stream_model_dir": "/exports/download/asr/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
     "asr_threads": 4,
     "asr_silence": 0.6,                                            # 判停静音时长（秒）
 }
@@ -63,7 +62,6 @@ KOKORO_MODEL = _resolve("kokoro_model")
 KOKORO_VOICES = _resolve("kokoro_voices")
 KOKORO_VOICE = _resolve("kokoro_voice")
 KOKORO_SPEED = _resolve("kokoro_speed")
-ASR_MODEL_DIR = _resolve("asr_model_dir")
-ASR_VAD_MODEL = _resolve("asr_vad_model")
+ASR_STREAM_MODEL_DIR = _resolve("asr_stream_model_dir")
 ASR_THREADS = _resolve("asr_threads")
 ASR_SILENCE = _resolve("asr_silence")

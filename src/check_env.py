@@ -5,7 +5,7 @@
 
 用法：
     python src/check_env.py [--only asr|edge|kokoro|all]
-                                [--asr-model-dir DIR] [--vad-model FILE]
+                                [--asr-model-dir DIR]
                                 [--kokoro-model FILE] [--kokoro-voices FILE]
 
 退出码：所选检查项全部通过返回 0，否则返回 1。
@@ -132,13 +132,14 @@ def check_file(label, path):
     return False
 
 
-def check_asr_models(model_dir, vad_model):
+def check_asr_models(model_dir):
     if not model_dir:
-        missing("未指定 --asr-model-dir（Paraformer 模型目录）")
+        missing("未指定 --asr-model-dir（流式 ASR 模型目录）")
         return False
-    passed = check_file("Paraformer model.int8.onnx", os.path.join(model_dir, "model.int8.onnx"))
-    passed = check_file("Paraformer tokens.txt", os.path.join(model_dir, "tokens.txt")) and passed
-    passed = check_file("Silero VAD 模型", vad_model) and passed
+    passed = check_file("流式 ASR encoder.int8.onnx", os.path.join(model_dir, "encoder.int8.onnx"))
+    passed = check_file("流式 ASR decoder.onnx", os.path.join(model_dir, "decoder.onnx")) and passed
+    passed = check_file("流式 ASR joiner.int8.onnx", os.path.join(model_dir, "joiner.int8.onnx")) and passed
+    passed = check_file("流式 ASR tokens.txt", os.path.join(model_dir, "tokens.txt")) and passed
     return passed
 
 
@@ -156,7 +157,7 @@ def check_group(group, args):
         # 只有 sounddevice 能导入时才检查设备，否则依赖检查已经报错
         if importlib.util.find_spec("sounddevice") is not None:
             results.append(check_audio())
-        results.append(check_asr_models(args.asr_model_dir, args.vad_model))
+        results.append(check_asr_models(args.asr_model_dir))
     elif group == "edge":
         check_player()
     elif group == "kokoro":
@@ -171,10 +172,9 @@ def main():
     parser.add_argument("--only", choices=["all"] + GROUPS, default="all", help="只检查某一部分，默认全部")
     parser.add_argument(
         "--asr-model-dir",
-        default=config.ASR_MODEL_DIR,
-        help="Paraformer 模型目录（含 model.int8.onnx 与 tokens.txt）",
+        default=config.ASR_STREAM_MODEL_DIR,
+        help="流式 ASR 模型目录（含 encoder.int8.onnx、decoder.onnx、joiner.int8.onnx、tokens.txt）",
     )
-    parser.add_argument("--vad-model", default=config.ASR_VAD_MODEL, help="silero_vad.onnx 路径")
     parser.add_argument(
         "--kokoro-model",
         default=config.KOKORO_MODEL,
